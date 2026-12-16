@@ -1,12 +1,5 @@
 import type { PerroCandidato } from "@adogtame/shared";
 
-/**
- * Candidato tal como lo usa este servicio. El contrato compartido (`PerroCandidato`) aún no trae la
- * `descripcion` del perro, que adog_REC.md §5 manda a la IA; se acepta si `Dogs` la entrega.
- * Extensión local pendiente de pasar a `@adogtame/shared`.
- */
-export type PerroCandidatoRec = PerroCandidato & { descripcion?: string | null };
-
 /** Perro tal como lo muestra la web (`PerroResumen` de `adogtame-web/src/api/tipos.ts`). */
 export interface PerroResumenWeb {
   idPerro: string;

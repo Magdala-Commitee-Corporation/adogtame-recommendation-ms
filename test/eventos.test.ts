@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { crearConsumidorSqs } from "@adogtame/shared/events";
+import { crearConsumidorEventos } from "@adogtame/shared/events";
 import type { SQSEvent } from "aws-lambda";
 import { manejadoresDeEventos } from "../src/eventos.js";
 import { crearAlmacenMemoria, ID_PERSONA, ID_USUARIO, miembro, testValido } from "./helpers.js";
@@ -20,7 +20,7 @@ const guardar = (almacen: ReturnType<typeof crearAlmacenMemoria>["almacen"], idP
 describe("CuentaEliminada (RN-53, RF-11, RF-28)", () => {
   const preparar = () => {
     const { almacen, items } = crearAlmacenMemoria();
-    return { almacen, items, handler: crearConsumidorSqs({ servicio: "recommendation", manejadores: manejadoresDeEventos(almacen) }) };
+    return { almacen, items, handler: crearConsumidorEventos({ servicio: "recommendation", manejadores: manejadoresDeEventos(almacen) }) };
   };
   const datos = (idUsuario: string, fechaCambio = "2026-12-15T12:00:00.000Z") => ({ idUsuario, fechaCambio });
 
@@ -56,7 +56,7 @@ describe("CuentaEliminada (RN-53, RF-11, RF-28)", () => {
   test("un fallo del almacén devuelve el mensaje a la cola para reintentar", async () => {
     const { almacen } = preparar();
     const roto = { ...almacen, eliminarPorUsuario: async () => Promise.reject(new Error("DynamoDB")) };
-    const handler = crearConsumidorSqs({ servicio: "recommendation", manejadores: manejadoresDeEventos(roto) });
+    const handler = crearConsumidorEventos({ servicio: "recommendation", manejadores: manejadoresDeEventos(roto) });
     const r = await handler(evento("CuentaEliminada", datos(ID_USUARIO)));
     assert.deepEqual(r.batchItemFailures, [{ itemIdentifier: "m1" }]);
   });

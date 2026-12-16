@@ -1,11 +1,10 @@
-import type { Identidad } from "@adogtame/shared";
+import type { Identidad, PerroCandidato } from "@adogtame/shared";
 import type { ServicioIA, SolicitudIA } from "@adogtame/shared/ai";
 import { entornoConIdentidad } from "@adogtame/shared/testing";
 import type { AlmacenTest, TestGuardado } from "../src/almacen.js";
 import { createApp } from "../src/app.js";
 import type { RespuestasTest } from "../src/dominio.js";
 import type { DepsRecomendar } from "../src/recomendar.js";
-import type { PerroCandidatoRec } from "../src/tipos.js";
 
 export const AHORA = new Date("2026-12-15T12:00:00Z");
 
@@ -30,7 +29,7 @@ export const testValido = (extra: Partial<RespuestasTest> = {}): RespuestasTest 
 
 let contador = 100;
 /** Perro con valores neutros (adulto mediano de pelaje mediano, al día, publicado hoy). */
-export const perro = (extra: Partial<PerroCandidatoRec> = {}): PerroCandidatoRec => {
+export const perro = (extra: Partial<PerroCandidato> = {}): PerroCandidato => {
   const n = contador++;
   return {
     idPerro: uuid(n),
@@ -101,7 +100,7 @@ export const respuestaValida = (s: SolicitudIA, n = Math.min(6, s.candidatos.len
 });
 
 export interface OpcionesApp {
-  perros?: PerroCandidatoRec[];
+  perros?: PerroCandidato[];
   /** Sustituye a `Dogs` (por ejemplo, para simular que no responde). */
   candidatos?: DepsRecomendar["candidatos"];
   ia?: ServicioIA;
