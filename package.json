@@ -18,7 +18,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@adogtame/shared": "github:Magdala-Commitee-Corporation/adogtame-shared#v0.2.2",
+    "@adogtame/shared": "github:Magdala-Commitee-Corporation/adogtame-shared#v0.2.3",
     "@aws-sdk/client-dynamodb": "^3.1191.0",
     "@aws-sdk/lib-dynamodb": "^3.1191.0",
     "hono": "^4.13.21",
