@@ -80,28 +80,25 @@ export default $config({
       { auth: { lambda: sessionAuthorizer.id } },
     );
 
-    // Events (adog_ARCH.md §4.2): one queue per consumer, DLQ after 5 attempts.
-    // Consumers time out at 60 s; SQS hides a message for 6x that time.
+    // Events (adog_ARCH.md §4.2): the Lambda is subscribed directly to the SNS topic (no queue, no polling, zero
+    // idle cost). Lambda retries asynchronously twice and then sends the event to a DLQ (no consumer).
     const topicArn = (publisher: string) =>
       aws.ssm.getParameterOutput({
         name: `/adogtame/${$app.stage}/topics/${publisher}-events-arn`,
       }).value;
 
-    const eventsDlq = new sst.aws.Queue("EventsDlq");
-    const events = new sst.aws.Queue("Events", {
-      visibilityTimeout: "6 minutes",
-      dlq: { queue: eventsDlq.arn, retry: 5 },
-    });
-    events.subscribe({
-      handler: "src/handlers/events.handler",
-      timeout: "60 seconds",
-      link: [table],
-      environment: { RECOMMENDATION_TABLE: table.name },
-    });
-    sst.aws.SnsTopic.get("AuthEvents", topicArn("auth")).subscribeQueue("AuthEventsToQueue", events, {
-      filter: { tipo: ["CuentaEliminada"] },
+    const { suscribirFuncionASns } = await import("@adogtame/shared/sst");
+    const events = suscribirFuncionASns({
+      nombre: "Events",
+      funcion: {
+        handler: "src/handlers/events.handler",
+        timeout: "60 seconds",
+        link: [table],
+        environment: { RECOMMENDATION_TABLE: table.name },
+      },
+      suscripciones: [{ nombre: "Auth", topicArn: topicArn("auth"), tipos: ["CuentaEliminada"] }],
     });
 
-    return { api: api.url, table: table.name, dogs: dogsFn ?? "not deployed", eventsQueue: events.url, eventsDlq: eventsDlq.url };
+    return { api: api.url, table: table.name, dogs: dogsFn ?? "not deployed", eventsFunction: events.funcion.name, eventsDlq: events.dlq.url };
   },
 });

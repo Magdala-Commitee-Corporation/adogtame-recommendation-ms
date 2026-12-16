@@ -2,6 +2,7 @@
  * Flujo F8 (adog_MS.md §8): candidatos de `Dogs` -> exclusiones y afinidad -> 20 mejores -> IA elige 6
  * -> validación -> respaldo con plantillas. La lista nunca se guarda (RN-47).
  */
+import type { PerroCandidato } from "@adogtame/shared";
 import type { CandidatoIA, ServicioIA, SolicitudIA } from "@adogtame/shared/ai";
 import { validarRespuestaIA } from "./ia.js";
 import {
@@ -14,7 +15,7 @@ import {
   textoPorQue,
   textoSaber,
 } from "./dominio.js";
-import type { PerroCandidatoRec, Recomendacion, RespuestaRecomendaciones } from "./tipos.js";
+import type { Recomendacion, RespuestaRecomendaciones } from "./tipos.js";
 
 export const TIMEOUT_IA_MS = 20_000; // RNF-02
 export const MARGEN_MS = 2_000; // para responder antes de que API Gateway corte
@@ -27,7 +28,7 @@ export interface ArgsCandidatos {
 }
 
 export interface DepsRecomendar {
-  candidatos: (args: ArgsCandidatos) => Promise<PerroCandidatoRec[]>;
+  candidatos: (args: ArgsCandidatos) => Promise<PerroCandidato[]>;
   /** Sin servicio (clave vacía) se usa directamente el respaldo. */
   ia?: ServicioIA;
   /** Reserva una llamada del tope mensual (RNF-18). Sin función, no hay tope. */

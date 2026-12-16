@@ -58,11 +58,11 @@ Sin clave (valor vacío) no se llama a la IA y siempre responde el respaldo.
 ## Datos y eventos
 
 - Tabla DynamoDB `Recommendation` (bajo demanda): un elemento por persona, `PERSONA#<idPersona>` / `TEST`, con las respuestas, `idUsuario` y `actualizadoEn`. Índice global `PorUsuario` (clave `idUsuario`). El contador mensual de la IA vive en la misma tabla (`CUOTA#aaaa-mm` / `IA`).
-- Cola `Events` (DLQ tras 5 intentos) con el consumidor `src/handlers/events.ts`. **`CuentaEliminada`** (tema de Auth) solo trae `idUsuario`, por eso el test guarda también `idUsuario` y se busca por `PorUsuario`; se borra definitivamente (RN-53) si se guardó hasta `fechaCambio` (un test creado después de restaurar la cuenta no se borra con un evento tardío). Es idempotente. `CuentaRestaurada` no se consume: el test no se recupera.
+- Función `Events` suscrita directamente al tema de Auth (SNS → Lambda, reintentos de Lambda y DLQ `EventsDlq` sin consumidor; sin colas ni costo en reposo) con el consumidor `src/handlers/events.ts`. **`CuentaEliminada`** (tema de Auth) solo trae `idUsuario`, por eso el test guarda también `idUsuario` y se busca por `PorUsuario`; se borra definitivamente (RN-53) si se guardó hasta `fechaCambio` (un test creado después de restaurar la cuenta no se borra con un evento tardío). Es idempotente. `CuentaRestaurada` no se consume: el test no se recupera.
 
 ## Llamada a Dogs
 
-`src/handlers/api.ts` usa `crearClienteInterno("dogs")` con la variable `INTERNAL_FN_DOGS` (SSM `/adogtame/<stage>/dogs/internal-fn`, leída al desplegar). Si `Dogs` aún no está desplegado el despliegue funciona y `GET /recommendations` responde `DEPENDENCIA_NO_DISPONIBLE`; despliega de nuevo este servicio después de `Dogs`. `excluirPublicador` se envía con el `idUsuario` (los publicadores son cuentas). La descripción del perro (`descripcion`) todavía no está en el contrato `candidatos` compartido; si `Dogs` la entrega se usa, y siempre se usan las `caracteristicas`.
+`src/handlers/api.ts` usa `crearClienteInterno("dogs")` con la variable `INTERNAL_FN_DOGS` (SSM `/adogtame/<stage>/dogs/internal-fn`, leída al desplegar). Si `Dogs` aún no está desplegado el despliegue funciona y `GET /recommendations` responde `DEPENDENCIA_NO_DISPONIBLE`; despliega de nuevo este servicio después de `Dogs`. `excluirPublicador` se envía con el `idUsuario` (los publicadores son cuentas). El contrato `candidatos` de `@adogtame/shared` (v0.2.0) ya incluye `descripcion`; junto con `caracteristicas` va a la IA como dato.
 
 ## Uso
 

@@ -3,9 +3,9 @@
  * las exclusiones, la fórmula de afinidad, la preselección y los textos de respaldo.
  * Sin entrada/salida: todo se prueba con datos fijos.
  */
-import { sanitizarTexto } from "@adogtame/shared";
+import { type PerroCandidato, sanitizarTexto } from "@adogtame/shared";
 import { z } from "zod";
-import type { PerroCandidatoRec } from "./tipos.js";
+
 
 export const VIVIENDAS = ["departamento", "casa_sin_patio", "casa_con_patio"] as const;
 export const HORAS_SOLO = ["menos_4", "entre_4_8", "mas_8"] as const;
@@ -44,7 +44,7 @@ export type RespuestasTest = Omit<z.output<typeof testSchema>, "comentario"> & {
 export type GrupoEdad = "cachorro" | "joven" | "adulto" | "senior";
 
 export interface Rasgos {
-  perro: PerroCandidatoRec;
+  perro: PerroCandidato;
   grupoEdad: GrupoEdad;
   edadN: number;
   esCachorro: boolean;
@@ -76,7 +76,7 @@ const edadDe = (fechaNacimiento: string, instante: Date): { grupoEdad: GrupoEdad
 const TAMANO_N = { pequeno: -1, mediano: 0, grande: 1 } as const;
 const PELAJE_N = { corto: -1, mediano: 0, largo: 1 } as const;
 
-export const rasgosDe = (perro: PerroCandidatoRec, ahora: Date): Rasgos => {
+export const rasgosDe = (perro: PerroCandidato, ahora: Date): Rasgos => {
   const { grupoEdad, edadN } = edadDe(perro.fechaNacimiento, ahora);
   const diasPublicado = Math.max(0, Math.floor((ahora.getTime() - Date.parse(perro.fechaPublicacion)) / MS_DIA));
   return {
@@ -120,7 +120,7 @@ export interface Puntuado extends Rasgos {
 }
 
 /** Filtra, puntúa y ordena (a igual puntaje, el publicado hace más tiempo primero, RN-45). */
-export const preseleccionar = (t: RespuestasTest, perros: PerroCandidatoRec[], ahora: Date, tope = MAX_PRESELECCION): Puntuado[] =>
+export const preseleccionar = (t: RespuestasTest, perros: PerroCandidato[], ahora: Date, tope = MAX_PRESELECCION): Puntuado[] =>
   perros
     .map((p) => rasgosDe(p, ahora))
     .filter((r) => !estaExcluido(t, r))
