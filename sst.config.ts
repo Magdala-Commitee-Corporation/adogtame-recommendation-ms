@@ -89,6 +89,8 @@ export default $config({
 
     const { suscribirFuncionASns } = await import("@adogtame/shared/sst");
     const events = suscribirFuncionASns({
+      sst,
+      aws,
       nombre: "Events",
       funcion: {
         handler: "src/handlers/events.handler",
