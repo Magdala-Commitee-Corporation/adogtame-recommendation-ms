@@ -76,3 +76,10 @@ npm run deploy:prod
 ```
 
 Requiere el perfil de AWS `bier-personal` y que `adogtame-auth-ms` esté desplegado (el servicio lee el ARN del autorizador en SSM).
+
+## CI/CD y pruebas
+
+- **Pruebas:** convenciones en [`TESTING.md`](https://github.com/Magdala-Commitee-Corporation/adogtame-shared/blob/dev/TESTING.md). `npm test` y `npm run typecheck` deben pasar.
+- **CI** (`.github/workflows/ci.yml`): en cada *push* y *pull request* a `dev` o `main` corre `npm ci`, `typecheck` y pruebas con Node 20.
+- **Despliegue a `dev`:** al unir a `dev`, el CI espera las pruebas y ejecuta `npx sst deploy --stage dev` con el rol de GitHub OIDC `adogtame-github-deploy-dev` (variable de repositorio `AWS_DEPLOY_ROLE_ARN`). Hay un solo despliegue a la vez por repositorio (`concurrency`).
+- **Producción:** el trabajo `deploy-prod` (rama `main`) está **desactivado**: solo corre si la variable `DEPLOY_PROD` vale `true` y existe `AWS_DEPLOY_ROLE_ARN_PROD`.
