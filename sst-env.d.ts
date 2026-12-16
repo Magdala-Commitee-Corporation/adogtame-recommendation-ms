@@ -26,6 +26,10 @@ declare module "sst" {
       "type": "sst.sst.Secret"
       "value": string
     }
+    "Recommendation": {
+      "name": string
+      "type": "sst.aws.Dynamo"
+    }
   }
 }
 
