@@ -33,8 +33,52 @@ export default $config({
       },
     });
 
-    // Public functions: 30 s (I0.2, adog_ARCH.md §4.4).
-    api.route("GET /health", { handler: "src/handlers/health.handler", timeout: "30 seconds", environment: { STAGE: $app.stage } });
+    // One test per person: PERSONA#<idPersona> / TEST (adog_MS.md §6.2). On-demand, no provisioned capacity.
+    // `PorUsuario` lets CuentaEliminada (which only carries idUsuario) find the test; the monthly AI-call
+    // counter lives in the same table (CUOTA#<yyyy-mm> / IA) and has no idUsuario, so it is not indexed.
+    const table = new sst.aws.Dynamo("Recommendation", {
+      fields: { pk: "string", sk: "string", idUsuario: "string" },
+      primaryIndex: { hashKey: "pk", rangeKey: "sk" },
+      globalIndexes: { PorUsuario: { hashKey: "idUsuario" } },
+    });
+
+    // Google Gemini API key. Empty = no AI, the formula + templates fallback answers.
+    // Set it with: npx sst secret set GeminiApiKey <key> --stage dev
+    const geminiKey = new sst.Secret("GeminiApiKey", "");
+
+    // Session authorizer from adogtame-auth-ms (its ARN is in SSM; deploy Auth first).
+    const authorizerArn = aws.ssm.getParameterOutput({
+      name: `/adogtame/${$app.stage}/auth/authorizer-arn`,
+    }).value;
+    const sessionAuthorizer = api.addAuthorizer({
+      name: "Session",
+      lambda: { function: authorizerArn, identitySources: [], ttl: "0 seconds", payload: "2.0", response: "simple" },
+    });
+
+    // Dogs internal function (candidatos). Optional: if Dogs is not deployed yet, the deploy still
+    // succeeds and GET /recommendations answers DEPENDENCIA_NO_DISPONIBLE until Dogs exists.
+    const dogsParams = await aws.ssm.getParametersByPath({ path: `/adogtame/${$app.stage}/dogs`, withDecryption: false });
+    const dogsParam = (name: string) => dogsParams.values[dogsParams.names.indexOf(`/adogtame/${$app.stage}/dogs/${name}`)];
+    const dogsFn = dogsParam("internal-fn");
+    const dogsFnArn = dogsParam("internal-fn-arn");
+
+    // One function for the whole HTTP API (Hono). Public functions: 30 s (adog_ARCH.md §4.4).
+    api.route(
+      "$default",
+      {
+        handler: "src/handlers/api.handler",
+        timeout: "30 seconds",
+        link: [table, geminiKey],
+        environment: {
+          STAGE: $app.stage,
+          RECOMMENDATION_TABLE: table.name,
+          INTERNAL_FN_DOGS: dogsFn ?? "",
+          GEMINI_MAX_CALLS_MONTH: "1500",
+        },
+        permissions: dogsFnArn ? [{ actions: ["lambda:InvokeFunction"], resources: [dogsFnArn] }] : [],
+      },
+      { auth: { lambda: sessionAuthorizer.id } },
+    );
 
     // Events (adog_ARCH.md §4.2): one queue per consumer, DLQ after 5 attempts.
     // Consumers time out at 60 s; SQS hides a message for 6x that time.
@@ -48,15 +92,16 @@ export default $config({
       visibilityTimeout: "6 minutes",
       dlq: { queue: eventsDlq.arn, retry: 5 },
     });
-    events.subscribe({ handler: "src/handlers/events.handler", timeout: "60 seconds" });
+    events.subscribe({
+      handler: "src/handlers/events.handler",
+      timeout: "60 seconds",
+      link: [table],
+      environment: { RECOMMENDATION_TABLE: table.name },
+    });
     sst.aws.SnsTopic.get("AuthEvents", topicArn("auth")).subscribeQueue("AuthEventsToQueue", events, {
       filter: { tipo: ["CuentaEliminada"] },
     });
 
-    // Google Gemini API key. Set it with: npx sst secret set GeminiApiKey <key> --stage <stage>
-    // Linked to the recommendation function once it exists (I1).
-    new sst.Secret("GeminiApiKey", "sin-configurar");
-
-    return { api: api.url, eventsQueue: events.url, eventsDlq: eventsDlq.url };
+    return { api: api.url, table: table.name, dogs: dogsFn ?? "not deployed", eventsQueue: events.url, eventsDlq: eventsDlq.url };
   },
 });
