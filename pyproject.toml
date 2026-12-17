@@ -1,5 +1,5 @@
 # Raíz del espacio de trabajo de uv. SST empaqueta cada función Python desde su miembro del espacio
-# (`recomendacion/`), así que aquí solo van la configuración común y las dependencias de desarrollo.
+# (`servicio/`), así que aquí solo van la configuración común y las dependencias de desarrollo.
 [project]
 name = "adogtame-recommendation-ms"
 version = "0.1.0"
@@ -11,7 +11,7 @@ dependencies = ["recomendacion"]
 package = false
 
 [tool.uv.workspace]
-members = ["recomendacion"]
+members = ["servicio"]
 
 [tool.uv.sources]
 recomendacion = { workspace = true }
@@ -38,7 +38,7 @@ omit = ["*/handlers/*"]
 [tool.ruff]
 line-length = 120
 target-version = "py313"
-src = ["recomendacion/src", "tests"]
+src = ["servicio/src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]

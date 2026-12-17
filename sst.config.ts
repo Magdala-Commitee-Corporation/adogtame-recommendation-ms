@@ -3,6 +3,10 @@
 const ROOT_DOMAIN = "vieerr.xyz";
 const SERVICE = "recommendation";
 
+// SST copia el miembro del espacio de trabajo sin instalarlo (`uv export --no-emit-project`), así que el paquete
+// queda en /var/task/servicio/src. Este PYTHONPATH lo hace importable; /var/runtime es el valor por defecto de Lambda.
+const PYTHONPATH = "/var/task/servicio/src:/var/runtime";
+
 export default $config({
   app(input) {
     return {
@@ -64,15 +68,16 @@ export default $config({
 
     // One function for the whole HTTP API (FastAPI + Mangum, Python). Public functions: 30 s (adog_ARCH.md §4.4).
     // Python functions live in the uv workspace at the repo root (pyproject.toml); SST packages the member
-    // `recomendacion/` with uv, so the handler path is `<member>/src/<package>/<module>.<function>`.
+    // `servicio/` with uv, so the handler path is `<member>/src/<package>/<module>.<function>`.
     api.route(
       "$default",
       {
         runtime: "python3.13",
-        handler: "recomendacion/src/recomendacion/handlers/api.handler",
+        handler: "servicio/src/recomendacion/handlers/api.handler",
         timeout: "30 seconds",
         link: [table, geminiKey],
         environment: {
+          PYTHONPATH,
           STAGE: $app.stage,
           RECOMMENDATION_TABLE: table.name,
           INTERNAL_FN_DOGS: dogsFn ?? "",
@@ -97,10 +102,10 @@ export default $config({
       nombre: "Events",
       funcion: {
         runtime: "python3.13",
-        handler: "recomendacion/src/recomendacion/handlers/events.handler",
+        handler: "servicio/src/recomendacion/handlers/events.handler",
         timeout: "60 seconds",
         link: [table],
-        environment: { RECOMMENDATION_TABLE: table.name },
+        environment: { PYTHONPATH, RECOMMENDATION_TABLE: table.name },
       },
       suscripciones: [{ nombre: "Auth", topicArn: topicArn("auth"), tipos: ["CuentaEliminada"] }],
     });

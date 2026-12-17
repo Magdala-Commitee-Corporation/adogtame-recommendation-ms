@@ -25,7 +25,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "recomendacion", editable = "recomendacion" }]
+requires-dist = [{ name = "recomendacion", editable = "servicio" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -381,7 +381,7 @@ wheels = [
 [[package]]
 name = "recomendacion"
 version = "0.1.0"
-source = { editable = "recomendacion" }
+source = { editable = "servicio" }
 dependencies = [
     { name = "boto3" },
     { name = "fastapi" },
