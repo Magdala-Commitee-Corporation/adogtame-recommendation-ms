@@ -19,6 +19,7 @@ recomendacion = { workspace = true }
 [dependency-groups]
 dev = [
   "httpx2",
+  "uvicorn>=0.40",
   "pytest>=9",
   "pytest-cov>=7",
   "ruff>=0.15",
