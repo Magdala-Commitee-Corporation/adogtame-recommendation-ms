@@ -26,43 +26,41 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v6
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
+          enable-cache: true
+      - run: uv sync --all-packages --locked
+      - run: uv run ruff check .
       - if: env.PROMOCION == 'true'
-        run: npm audit --omit=dev --audit-level=high
+        run: |
+          uv export --package=recomendacion --no-dev --no-emit-project --frozen -o requirements-audit.txt
+          uvx pip-audit -r requirements-audit.txt --no-deps --disable-pip
 
   unitarias:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v6
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+          enable-cache: true
+      - run: uv sync --all-packages --locked
       - if: env.PROMOCION != 'true'
-        run: npm test
+        run: uv run pytest --no-cov
       - if: env.PROMOCION == 'true'
-        run: npm run test:coverage
+        run: uv run pytest
 
   integracion:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v6
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
+          enable-cache: true
+      - run: uv sync --all-packages --locked
       - run: docker compose up -d
-      - run: npm run test:integration
+      - run: uv run pytest -m integracion --no-cov
 
   CI:
     name: CI
