@@ -62,11 +62,14 @@ export default $config({
     const dogsFn = dogsParam("internal-fn");
     const dogsFnArn = dogsParam("internal-fn-arn");
 
-    // One function for the whole HTTP API (Hono). Public functions: 30 s (adog_ARCH.md §4.4).
+    // One function for the whole HTTP API (FastAPI + Mangum, Python). Public functions: 30 s (adog_ARCH.md §4.4).
+    // Python functions live in the uv workspace at the repo root (pyproject.toml); SST packages the member
+    // `recomendacion/` with uv, so the handler path is `<member>/src/<package>/<module>.<function>`.
     api.route(
       "$default",
       {
-        handler: "src/handlers/api.handler",
+        runtime: "python3.13",
+        handler: "recomendacion/src/recomendacion/handlers/api.handler",
         timeout: "30 seconds",
         link: [table, geminiKey],
         environment: {
@@ -93,7 +96,8 @@ export default $config({
       aws,
       nombre: "Events",
       funcion: {
-        handler: "src/handlers/events.handler",
+        runtime: "python3.13",
+        handler: "recomendacion/src/recomendacion/handlers/events.handler",
         timeout: "60 seconds",
         link: [table],
         environment: { RECOMMENDATION_TABLE: table.name },
