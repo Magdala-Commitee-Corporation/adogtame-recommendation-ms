@@ -1,15 +1,9 @@
-import type { SQSBatchResponse, SQSEvent } from "aws-lambda";
+import { crearConsumidorEventos } from "@adogtame/shared/events";
+import { crearAlmacenDynamo } from "../almacen.js";
+import { manejadoresDeEventos } from "../eventos.js";
 
-/**
- * Consumes the events this service subscribes to (adog_MS.md §7).
- * Each SQS record wraps an SNS notification whose `tipo` attribute names the event.
- * Handlers per event type are added with the business logic (I1).
- */
-export const handler = async (event: SQSEvent): Promise<SQSBatchResponse> => {
-  for (const record of event.Records) {
-    const notification = JSON.parse(record.body);
-    const tipo = notification.MessageAttributes?.tipo?.Value ?? "desconocido";
-    console.log(JSON.stringify({ service: "recommendation", tipo, messageId: notification.MessageId }));
-  }
-  return { batchItemFailures: [] };
-};
+/** Consume `CuentaEliminada` del tema de Auth (adog_MS.md §6.5). */
+export const handler = crearConsumidorEventos({
+  servicio: "recommendation",
+  manejadores: manejadoresDeEventos(crearAlmacenDynamo(process.env.RECOMMENDATION_TABLE!)),
+});

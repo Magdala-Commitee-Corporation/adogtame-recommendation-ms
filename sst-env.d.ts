@@ -10,13 +10,9 @@ declare module "sst" {
       "type": "sst.aws.ApiGatewayV2"
       "url": string
     }
-    "AuthEvents": {
-      "arn": string
-      "type": "sst.aws.SnsTopic"
-    }
     "Events": {
-      "type": "sst.aws.Queue"
-      "url": string
+      "name": string
+      "type": "sst.aws.Function"
     }
     "EventsDlq": {
       "type": "sst.aws.Queue"
@@ -25,6 +21,10 @@ declare module "sst" {
     "GeminiApiKey": {
       "type": "sst.sst.Secret"
       "value": string
+    }
+    "Recommendation": {
+      "name": string
+      "type": "sst.aws.Dynamo"
     }
   }
 }
