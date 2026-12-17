@@ -2,3 +2,8 @@ node_modules
 .sst
 .env*
 !.env.integration.testing
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.coverage
