@@ -16,6 +16,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Promoción: PR a testing o main, o push a testing. Exige además cobertura mínima y auditoría.
+  PROMOCION: ${{ (github.event_name == 'pull_request' && github.base_ref != 'dev') || (github.event_name == 'push' && github.ref == 'refs/heads/testing') }}
+
 jobs:
   estatico:
     runs-on: ubuntu-latest
@@ -27,7 +31,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
+      - if: env.PROMOCION == 'true'
+        run: npm audit --omit=dev --audit-level=high
 
   unitarias:
     runs-on: ubuntu-latest
@@ -39,7 +46,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - if: env.PROMOCION != 'true'
+        run: npm test
+      - if: env.PROMOCION == 'true'
+        run: npm run test:coverage
 
   CI:
     name: CI
