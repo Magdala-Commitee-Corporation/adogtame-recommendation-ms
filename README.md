@@ -72,6 +72,9 @@ npm test             # node:test, sin AWS ni Docker (almacén, Dogs e IA simulad
 npm run typecheck
 npm run lint         # Biome, solo reglas de lint
 npm run test:coverage  # falla bajo 90 % de líneas y ramas u 85 % de funciones
+docker compose up -d      # DynamoDB Local, para la integración
+npm run test:integration  # almacén real contra DynamoDB Local (usa .env.integration.testing)
+docker compose down
 npm run dev          # sst dev en el stage dev
 npm run deploy:dev
 npm run deploy:prod
@@ -83,7 +86,7 @@ Requiere el perfil de AWS `bier-personal` y que `adogtame-auth-ms` esté despleg
 
 - **Pruebas:** convenciones en [`TESTING.md`](https://github.com/Magdala-Commitee-Corporation/adogtame-shared/blob/dev/TESTING.md). `npm run lint`, `npm run typecheck` y `npm test` deben pasar.
 - **Lint:** `npm run lint` usa Biome sobre `src/` y `test/`, solo con reglas de lint (no reformatea). En `biome.json` están desactivadas `noNonNullAssertion` en todo el código y, solo en `test/`, `noExplicitAny`, `noAssignInExpressions` y `noCommaOperator`.
-- **CI** (`.github/workflows/ci.yml`): en cada *pull request* a `dev`, `testing` o `main`, y en cada *push* a `testing`, corre `lint`, `typecheck` y pruebas con Node 24. En los PR a `testing` o `main` y en los *push* a `testing` exige además cobertura mínima y `npm audit` sin vulnerabilidades altas en producción. El check `CI` resume el resultado. No accede a AWS.
+- **CI** (`.github/workflows/ci.yml`): en cada *pull request* a `dev`, `testing` o `main`, y en cada *push* a `testing`, corre `lint`, `typecheck`, pruebas unitarias y de integración (DynamoDB Local) con Node 24. En los PR a `testing` o `main` y en los *push* a `testing` exige además cobertura mínima y `npm audit` sin vulnerabilidades altas en producción. El check `CI` resume el resultado. No accede a AWS.
 - **CD** (`.github/workflows/cd.yml`): en cada *push* a `dev` o `main` llama a `ci.yml` y, si pasa, despliega.
 - **Despliegue a `dev`:** al unir a `dev`, `cd.yml` espera las validaciones y ejecuta `npx sst deploy --stage dev` con el rol de GitHub OIDC `adogtame-github-deploy-dev` (variable de repositorio `AWS_DEPLOY_ROLE_ARN`). Hay un solo despliegue a la vez por repositorio (`concurrency`).
 - **Producción:** el trabajo `deploy-prod` (rama `main`) está **desactivado**: solo corre si la variable `DEPLOY_PROD` vale `true` y existe `AWS_DEPLOY_ROLE_ARN_PROD`.

@@ -51,9 +51,22 @@ jobs:
       - if: env.PROMOCION == 'true'
         run: npm run test:coverage
 
+  integracion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: docker compose up -d
+      - run: npm run test:integration
+
   CI:
     name: CI
-    needs: [estatico, unitarias]
+    needs: [estatico, unitarias, integracion]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
