@@ -6,7 +6,13 @@
   "scripts": {
     "dev": "sst dev --stage dev",
     "deploy:dev": "sst deploy --stage dev",
-    "deploy:prod": "sst deploy --stage prod"
+    "deploy:prod": "sst deploy --stage prod",
+    "test": "uv run pytest --no-cov",
+    "test:coverage": "uv run pytest",
+    "test:integration": "uv run pytest -m integracion --no-cov",
+    "lint": "uv run ruff check .",
+    "local": "uv run python local_run.py",
+    "local:conectado": "uv run python local_run.py --conectado"
   },
   "devDependencies": {
     "@adogtame/shared": "github:Magdala-Commitee-Corporation/adogtame-shared#v0.2.3",
